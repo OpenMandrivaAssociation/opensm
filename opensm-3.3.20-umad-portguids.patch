@@ -1,0 +1,19 @@
+libibumad's umad_get_ca_portguids takes __be64 *, which is unsigned
+long long. OpenSM's ib_net64_t is unsigned long. The values are both
+64-bit GUIDs.
+
+diff -up opensm-3.3.20/libvendor/osm_vendor_ibumad.c.guids opensm-3.3.20/libvendor/osm_vendor_ibumad.c
+--- opensm-3.3.20/libvendor/osm_vendor_ibumad.c.guids	2020-01-01 00:00:00.000000000 +0000
++++ opensm-3.3.20/libvendor/osm_vendor_ibumad.c	2020-01-01 00:00:00.000000000 +0000
+@@ -742,8 +742,9 @@ osm_vendor_open_port(IN osm_vendor_t * c
+ 	}
+ 
+ 	for (ca = 0; ca < p_vend->ca_count; ca++) {
+-		if ((r = umad_get_ca_portguids(p_vend->ca_names[ca], portguids,
+-					       OSM_UMAD_MAX_PORTS_PER_CA + 1)) < 0) {
++		if ((r = umad_get_ca_portguids(p_vend->ca_names[ca],
++					       (__be64 *)portguids,
++					       OSM_UMAD_MAX_PORTS_PER_CA + 1)) < 0) {
+ #ifdef __WIN__
+ 			OSM_LOG(p_vend->p_log, OSM_LOG_VERBOSE,
+ #else

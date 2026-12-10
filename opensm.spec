@@ -13,6 +13,7 @@ Source5:	opensm.service
 Source6:	opensm.launch
 Source7:	opensm.rwtab
 Patch0:		opensm-3.3.17-prefix.patch
+Patch1:		opensm-3.3.20-umad-portguids.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake
