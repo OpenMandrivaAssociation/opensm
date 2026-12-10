@@ -4,6 +4,7 @@ Version:	3.3.20
 Release:	2
 Summary:	OpenIB InfiniBand Subnet Manager and management utilities
 License:	GPLv2 or BSD
+Group:		System/Servers
 Url:		https://www.openfabrics.org/
 Source0:	http://www.openfabrics.org/downloads/management/%{name}-%{version}.tar.gz
 Source2:	opensm.logrotate
@@ -18,17 +19,16 @@ BuildRequires:	automake
 BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:	make
-BuildRequires:		libibmad-devel
+BuildRequires:	pkgconfig(libibmad)
 BuildRequires:		bison
 BuildRequires:		byacc
 BuildRequires:		flex
 BuildRequires:		systemd
-Requires:		%{name}-libs = %{version}-%{release},
-Requires:		logrotate
-Requires:		rdma
-Requires(post):		systemd
+Requires:	%{mklibname opensm} = %{EVRD}
+Requires:	logrotate
+Requires:	rdma
+Requires:	systemd
 Requires(preun):	systemd
-Requires(postun):	systemd
 
 %description
 OpenSM is the OpenIB project's Subnet Manager for Infiniband networks.
@@ -52,26 +52,29 @@ running the opensm daemon.
 
 #---------------------------------------------------------------------------
 
-%package libs
-Summary: Libraries used by opensm and included utilities
+%package -n %{mklibname opensm}
+Summary:	Libraries used by opensm and included utilities
+Group:		System/Libraries
+%rename opensm-libs
 
-%description libs
+%description -n %{mklibname opensm}
 Shared libraries for Infiniband user space access
 
-%files libs
+%files -n %{mklibname opensm}
 %{_libdir}/lib*.so.*
 
 #---------------------------------------------------------------------------
 
-%package devel
-Summary: Development files for the opensm-libs libraries
+%package -n %{mklibname opensm -d}
+Summary:	Development files for the opensm libraries
+Group:		Development/C
+Requires:	%{mklibname opensm} = %{EVRD}
+%rename opensm-devel
 
-Requires: %{name}-libs = %{version}-%{release}
-
-%description devel
+%description -n %{mklibname opensm -d}
 Development environment for the opensm libraries
 
-%files devel
+%files -n %{mklibname opensm -d}
 %{_libdir}/lib*.so
 %{_includedir}/infiniband
 
@@ -101,23 +104,10 @@ install -D -m755 %{SOURCE6} %{buildroot}%{_libexecdir}/opensm-launch
 install -D -m644 %{SOURCE7} %{buildroot}%{_sysconfdir}/rwtab.d/opensm
 mkdir -p ${RPM_BUILD_ROOT}/var/cache/opensm
 
-%post
-%systemd_post opensm.service
-
 %preun
-# Don't use the macro because we need to remove our cache directory as well
-# and the macro doesn't have the ability to do that.  But, here the macro
-# is for future reference:
-# %systemd_preun opensm.service
 if [ $1 = 0 ]; then
 	/bin/systemctl --no-reload disable opensm.service >/dev/null 2>&1 || :
 	/bin/systemctl stop opensm.service >/dev/null 2>&1 || :
 	rm -fr /var/cache/opensm
 fi
-
-%postun
-%systemd_postun_with_restart opensm.service
-
-%post libs -p /sbin/ldconfig
-%postun libs -p /sbin/ldconfig
 
